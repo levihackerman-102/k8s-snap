@@ -70,6 +70,14 @@ jobs:
           mv k8s_*.snap $out_snap
 
           echo "snap-artifact=$out_snap" >> "$GITHUB_OUTPUT"
+      - name: Record Go compiler used for the candidate k8sd binary
+        env:
+          SNAP_ARTIFACT: ${{ steps.build.outputs.snap-artifact }}
+        run: |
+          sudo apt-get install -y squashfs-tools
+          unsquashfs -d "$RUNNER_TEMP/go-candidate-inspection" "$SNAP_ARTIFACT"
+          go version -m "$RUNNER_TEMP/go-candidate-inspection/bin/k8sd" > go-candidate-build-info.txt
+          grep -E ': go|GOEXPERIMENT|CGO_ENABLED' go-candidate-build-info.txt
       - name: Upload k8s snap
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

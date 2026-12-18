@@ -29,3 +29,15 @@ jobs:
     with:
       arch: ${{ inputs.arch }}
       go-snap-risk: ${{ inputs.go-snap-risk }}
+  test-go-candidate-smoke:
+    name: Smoke test (Go ${{ inputs.go-snap-risk }})
+    needs: build-snap-go-candidate
+    uses: ./.github/workflows/e2e-tests.yaml
+    with:
+      arch: ${{ inputs.arch }}
+      os: ubuntu:24.04
+      test-tags: pull_request
+      test-collection-branch: ${{ github.ref_name }}
+      artifact: ${{ needs.build-snap-go-candidate.outputs.snap-artifact }}
+      parallel: true
+      max-parallel: 10
