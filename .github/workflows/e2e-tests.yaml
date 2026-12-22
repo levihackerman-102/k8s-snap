@@ -200,7 +200,7 @@ jobs:
           restore-keys: |
             pip-${{ runner.environment }}-${{ runner.os }}-${{ runner.arch }}-
       - name: Install tox
-        uses: $/.github/actions/retry-command
+        uses: ./.github/actions/retry-command
         with:
           timeout_minutes: 5
           max_attempts: 5
@@ -209,7 +209,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y tox
       - name: Prepare tox environment
-        uses: $/.github/actions/retry-command
+        uses: ./.github/actions/retry-command
         env:
           PIP_DEFAULT_TIMEOUT: "60"
           PIP_RETRIES: "5"
@@ -289,7 +289,7 @@ jobs:
             pip-${{ runner.environment }}-${{ runner.os }}-${{ runner.arch }}-
       - name: Download k8s-snap
         id: download-snap
-        uses: $/.github/actions/download-k8s-snap
+        uses: ./.github/actions/download-k8s-snap
         with:
           channel: ${{ inputs.channel }}
           artifact: ${{ inputs.artifact }}
@@ -333,9 +333,9 @@ jobs:
           channel: "5.21/stable"
       - name: Setup Multipass
         if: ${{ inputs.substrate == 'multipass' }}
-        uses: $/.github/actions/setup-multipass
+        uses: ./.github/actions/setup-multipass
       - name: Install tox
-        uses: $/.github/actions/retry-command
+        uses: ./.github/actions/retry-command
         with:
           timeout_minutes: 5
           max_attempts: 5
@@ -344,7 +344,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y tox
       - name: Prepare tox environment
-        uses: $/.github/actions/retry-command
+        uses: ./.github/actions/retry-command
         env:
           PIP_DEFAULT_TIMEOUT: "60"
           PIP_RETRIES: "5"

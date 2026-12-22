@@ -1,0 +1,43 @@
+name: FIPS Go candidate build
+
+# Manual validation workflow (go-snap-automation fork). Builds the k8s-snap
+# against the candidate risk of the pinned Go FIPS track so a new
+# Go FIPS microrelease candidate can be validated on demand, without waiting for
+# the scheduled Nightly run. Mirrors the Nightly `build-snap-go-candidate` job.
+
+on:
+  workflow_dispatch:
+    inputs:
+      go-snap-risk:
+        description: Go snap risk to build against (candidate or stable)
+        default: candidate
+        type: choice
+        options: [candidate, stable]
+      arch:
+        description: Build architecture
+        default: amd64
+        type: choice
+        options: [amd64, arm64]
+
+permissions:
+  contents: read
+
+jobs:
+  build-snap-go-candidate:
+    name: Build snap (Go ${{ inputs.go-snap-risk }})
+    uses: ./.github/workflows/build-snap.yaml
+    with:
+      arch: ${{ inputs.arch }}
+      go-snap-risk: ${{ inputs.go-snap-risk }}
+  test-go-candidate-smoke:
+    name: Smoke test (Go ${{ inputs.go-snap-risk }})
+    needs: build-snap-go-candidate
+    uses: ./.github/workflows/e2e-tests.yaml
+    with:
+      arch: ${{ inputs.arch }}
+      os: ubuntu:24.04
+      test-tags: pull_request
+      test-collection-branch: ${{ github.ref_name }}
+      artifact: ${{ needs.build-snap-go-candidate.outputs.snap-artifact }}
+      parallel: true
+      max-parallel: 10

@@ -49,7 +49,15 @@ jobs:
           GO_SNAP_RISK: ${{ inputs.go-snap-risk }}
         run: |
           # Swap only the risk so the Go track stays intact across bumps.
+          case "$GO_SNAP_RISK" in
+            stable|candidate|beta|edge) ;;
+            *) echo "Unsupported Go snap risk" >&2; exit 1 ;;
+          esac
           sed -i -E "s|(- go/[^/[:space:]]+/)[^[:space:]]+|\1${GO_SNAP_RISK}|" snap/snapcraft.yaml
+          # Component bootstrap scripts must not silently switch back to stable.
+          for script in build-scripts/components/*/build.sh; do
+            sed -i "s|-fips/stable|-fips/${GO_SNAP_RISK}|g" "$script"
+          done
           grep -nE '^\s*- go/' snap/snapcraft.yaml
       - name: Setup LXD
         id: setup-lxd
@@ -83,7 +91,7 @@ jobs:
         timeout-minutes: 10
         uses: canonical/setup-lxd@8c6a87bfb56aa48f3fb9b830baa18562d8bfd4ee # v1
       - name: Install snapcraft
-        uses: $/.github/actions/retry-command
+        uses: ./.github/actions/retry-command
         with:
           timeout_minutes: 10
           max_attempts: 5
@@ -137,6 +145,14 @@ jobs:
           fi
 
           echo "snap-artifact=$out_snap" >> "$GITHUB_OUTPUT"
+      - name: Record Go compiler used for the candidate k8sd binary
+        env:
+          SNAP_ARTIFACT: ${{ steps.build.outputs.snap-artifact }}
+        run: |
+          sudo apt-get install -y squashfs-tools
+          unsquashfs -d "$RUNNER_TEMP/go-candidate-inspection" "$SNAP_ARTIFACT"
+          go version -m "$RUNNER_TEMP/go-candidate-inspection/bin/k8sd" > go-candidate-build-info.txt
+          grep -E ': go|GOEXPERIMENT|CGO_ENABLED' go-candidate-build-info.txt
       - name: Upload k8s snap
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

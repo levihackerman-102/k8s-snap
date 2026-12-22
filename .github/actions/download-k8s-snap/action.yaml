@@ -1,17 +1,15 @@
 name: Download k8s-snap
+description: Download a built snap artifact or selected Store channel for integration tests
 
 inputs:
   # Download k8s-snap using either a GH action artifact or a snap channel.
   artifact:
     description: The name of a GH action artifact.
-    type: string
   channel:
     description: k8s snap channel.
-    type: string
   arch:
     description: Snap architecture for channel downloads (defaults to host architecture).
     default: ""
-    type: string
 
 outputs:
   snap-path:

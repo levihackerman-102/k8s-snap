@@ -1,4 +1,5 @@
 name: Setup Multipass
+description: Install and configure Multipass for integration tests
 
 runs:
   using: "composite"
